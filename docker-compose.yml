@@ -1,0 +1,38 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    ports: ["8000:8000"]
+    depends_on: [db, redis]
+    volumes: ["./ara24:/app/ara24", "./static:/app/static"]
+  worker:
+    build: .
+    command: celery -A ara24.worker.celery_app worker --loglevel=INFO
+    env_file: .env
+    depends_on: [db, redis]
+    volumes: ["./ara24:/app/ara24"]
+  beat:
+    build: .
+    command: celery -A ara24.worker.celery_app beat --loglevel=INFO
+    env_file: .env
+    depends_on: [db, redis]
+    volumes: ["./ara24:/app/ara24"]
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ara24
+      POSTGRES_USER: ara24
+      POSTGRES_PASSWORD: ara24
+    volumes: ["ara24_db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ara24 -d ara24"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["ara24_redis:/data"]
+volumes:
+  ara24_db:
+  ara24_redis:
