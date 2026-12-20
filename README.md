@@ -108,6 +108,14 @@ static/               # Dashboard web
 - Não use scraping, automação de navegador ou API não oficial para contornar limites ou permissões.
 - Configure rate limits, idempotência, opt-out, auditoria e handoff humano antes de respostas automáticas.
 
+## Testes
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+A suíte (`tests/test_limits.py`, somente biblioteca padrão, sem importar configurações nem segredos) confere: conector demo simulado que não contata nenhuma rede, modo demo como padrão, conectores de produção fechados até a configuração OAuth (`NotConfigured`), exigência de API key real em produção, agendamento obrigatoriamente com fuso horário, listagem limitada a 100 posts, tetos dos schemas e rascunhos sempre com revisão humana. CI: o workflow ainda precisa ser adicionado manualmente pela interface do GitHub.
+
 ## Roadmap
 
 Veja [`docs/ROADMAP.md`](docs/ROADMAP.md) para o plano da fundação ao ambiente multi-tenant.
